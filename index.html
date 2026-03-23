@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sajid Anwar — Health Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════════
+   TOGGLE SWITCHER BAR
+══════════════════════════════════════ */
+.app-switcher {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: #0f0c09;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  height: 44px;
+  border-bottom: 2px solid #c0392b;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.4);
+}
+.switcher-btn {
+  flex: 1;
+  max-width: 260px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.45);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  padding: 0 20px;
+}
+.switcher-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: #c0392b;
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+.switcher-btn.active {
+  color: #fff;
+  background: rgba(192,57,43,0.12);
+}
+.switcher-btn.active::after {
+  transform: scaleX(1);
+}
+.switcher-btn:hover:not(.active) {
+  color: rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.04);
+}
+.switcher-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255,255,255,0.12);
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════
+   APP PANELS
+══════════════════════════════════════ */
+.app-panel {
+  display: none;
+  padding-top: 44px; /* offset for switcher bar */
+}
+.app-panel.active {
+  display: block;
+}
+
+/* ══════════════════════════════════════
+   HEALTH TRACKER STYLES
+══════════════════════════════════════ */
+#panel-tracker {
+  --bg:#f5f0e8; --card:#fffdf7; --ink:#1a1410; --muted:#7a6f62;
+  --accent:#c0392b; --g:#2c6e49; --b:#1a6fa8; --p:#7b5ea7; --o:#d4850a;
+  --border:#ddd8cc; --shadow:0 4px 24px rgba(0,0,0,0.08);
+  --shadow-hover:0 8px 32px rgba(0,0,0,0.13);
+  --radius:18px; --transition:all .3s cubic-bezier(.4,0,.2,1);
+  background: #f5f0e8;
+  min-height: 100vh;
+}
+#panel-tracker *{box-sizing:border-box;}
+#panel-tracker ::-webkit-scrollbar{width:6px;height:6px;}
+#panel-tracker ::-webkit-scrollbar-track{background:#f5f0e8;}
+#panel-tracker ::-webkit-scrollbar-thumb{background:#ddd8cc;border-radius:10px;}
+#panel-tracker ::-webkit-scrollbar-thumb:hover{background:#7a6f62;}
+
+#panel-tracker header{
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(135deg,#1a1410 0%,#2d2420 100%);
+  color:#fffdf7;padding:28px 32px 24px;
+  border-bottom:3px solid #c0392b;
+  position:sticky;top:44px;z-index:100;
+  box-shadow:0 4px 20px rgba(0,0,0,0.25);
+  backdrop-filter:blur(10px);
+}
+#panel-tracker header h1{
+  font-family:'Playfair Display',serif;font-size:1.9rem;
+  background:linear-gradient(135deg,#fff 0%,#e8d5c4 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+#panel-tracker header p{color:rgba(255,255,255,0.55);font-size:.82rem;margin-top:3px;font-weight:300;}
+#panel-tracker .container{max-width:920px;margin:0 auto;padding:32px 16px 80px;font-family:'DM Sans',sans-serif;}
+#panel-tracker .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:32px;}
+#panel-tracker .sum-card{
+  background:#fffdf7;border-radius:18px;padding:18px 14px;
+  border:1px solid #ddd8cc;text-align:center;
+  box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  opacity:0;transform:translateY(20px);
+  animation:ht-fadeUp .5s ease forwards;
+}
+#panel-tracker .sum-card:nth-child(1){animation-delay:.05s}
+#panel-tracker .sum-card:nth-child(2){animation-delay:.1s}
+#panel-tracker .sum-card:nth-child(3){animation-delay:.15s}
+#panel-tracker .sum-card:nth-child(4){animation-delay:.2s}
+#panel-tracker .sum-card:nth-child(5){animation-delay:.25s}
+#panel-tracker .sum-card:nth-child(6){animation-delay:.3s}
+#panel-tracker .sum-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.13);}
+#panel-tracker .sum-card .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#7a6f62;margin-bottom:6px;}
+#panel-tracker .sum-card .cnt{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;transition:all .3s cubic-bezier(.4,0,.2,1);}
+#panel-tracker .sum-card .lst{font-size:.72rem;color:#7a6f62;margin-top:3px;}
+#panel-tracker .tabs{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;
+  padding:14px 16px;background:#fffdf7;border-radius:16px;
+  border:1px solid #ddd8cc;box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  animation:ht-fadeUp .4s ease .2s both;
+}
+#panel-tracker .tab{
+  padding:9px 18px;border-radius:10px;border:1.5px solid #ddd8cc;
+  background:transparent;cursor:pointer;font-size:.85rem;font-weight:500;
+  transition:all .3s cubic-bezier(.4,0,.2,1);color:#7a6f62;
+}
+#panel-tracker .tab:hover{color:#1a1410;border-color:#1a1410;background:#f5f0e8;}
+#panel-tracker .tab.active{background:#1a1410;color:#fff;border-color:#1a1410;box-shadow:0 2px 10px rgba(0,0,0,0.15);}
+#panel-tracker .tab:active{transform:scale(.96);}
+#panel-tracker .sec-wrap{
+  margin-bottom:28px;
+  opacity:0;transform:translateY(24px);
+  animation:ht-fadeUp .5s ease forwards;
+}
+#panel-tracker .sec-wrap:nth-child(1){animation-delay:.1s}
+#panel-tracker .sec-wrap:nth-child(2){animation-delay:.15s}
+#panel-tracker .sec-wrap:nth-child(3){animation-delay:.2s}
+#panel-tracker .sec-wrap:nth-child(4){animation-delay:.25s}
+#panel-tracker .sec-wrap:nth-child(5){animation-delay:.3s}
+#panel-tracker .sec-wrap:nth-child(6){animation-delay:.35s}
+#panel-tracker .form-card{
+  background:#fffdf7;border-radius:18px;padding:26px 28px;
+  border:1px solid #ddd8cc;box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  transition:box-shadow .3s ease;
+}
+#panel-tracker .form-card:hover{box-shadow:0 8px 32px rgba(0,0,0,0.13);}
+#panel-tracker .form-card h2{
+  font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+  padding-bottom:14px;border-bottom:1px solid #ddd8cc;
+}
+#panel-tracker .fields{display:grid;gap:16px;}
+#panel-tracker .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+#panel-tracker .field label{
+  display:block;font-size:.76rem;font-weight:600;color:#7a6f62;
+  margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em;
+}
+#panel-tracker .field input,#panel-tracker .field textarea,#panel-tracker .field select{
+  width:100%;padding:12px 16px;border-radius:12px;
+  border:1.5px solid #ddd8cc;background:#f5f0e8;
+  font-family:'DM Sans',sans-serif;font-size:.95rem;color:#1a1410;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+#panel-tracker .field input:focus,#panel-tracker .field textarea:focus,#panel-tracker .field select:focus{
+  outline:none;border-color:#1a1410;
+  box-shadow:0 0 0 3px rgba(26,20,16,.08);
+  background:#fff;transform:translateY(-1px);
+}
+#panel-tracker .field textarea{resize:vertical;min-height:64px;}
+#panel-tracker .field input:hover,#panel-tracker .field select:hover{border-color:#7a6f62;}
+#panel-tracker .btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap;}
+#panel-tracker .btn-add{
+  padding:12px 28px;border-radius:12px;background:#1a1410;color:#fff;
+  border:none;font-size:.95rem;font-weight:600;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 4px 14px rgba(26,20,16,.25);
+  position:relative;overflow:hidden;
+}
+#panel-tracker .btn-add::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+#panel-tracker .btn-add:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,20,16,.3);}
+#panel-tracker .btn-add:hover::after{opacity:1;}
+#panel-tracker .btn-add:active{transform:translateY(0) scale(.97);}
+#panel-tracker .btn-report{
+  padding:10px 18px;border-radius:12px;background:transparent;
+  color:#7a6f62;border:1.5px solid #ddd8cc;
+  font-size:.83rem;font-weight:500;cursor:pointer;
+  transition:all .3s cubic-bezier(.4,0,.2,1);font-family:'DM Sans',sans-serif;
+}
+#panel-tracker .btn-report:hover{border-color:#1a1410;color:#1a1410;transform:translateY(-1px);}
+#panel-tracker .btn-report.on{background:#1a1410;color:#fff;border-color:#1a1410;box-shadow:0 4px 14px rgba(26,20,16,.2);}
+#panel-tracker .btn-report:active{transform:scale(.97);}
+#panel-tracker .report-panel{
+  background:linear-gradient(180deg,#f0ebe0 0%,#f5f0e8 100%);
+  border-radius:0 0 18px 18px;
+  border:1px solid #ddd8cc;border-top:none;
+  padding:24px;display:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+#panel-tracker .report-panel.open{display:block;animation:ht-expandDown .3s cubic-bezier(.4,0,.2,1);}
+@keyframes ht-expandDown{
+  from{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100% 0);}
+  to{opacity:1;transform:translateY(0);clip-path:inset(0 0 0% 0);}
+}
+#panel-tracker .rpt-head{
+  font-family:'Playfair Display',serif;font-size:1.05rem;margin-bottom:16px;
+  color:#1a1410;border-bottom:2px solid #ddd8cc;padding-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+#panel-tracker .r-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:20px;}
+#panel-tracker .r-stat{
+  background:#fffdf7;border-radius:14px;padding:14px 10px;
+  border:1px solid #ddd8cc;text-align:center;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  animation:ht-fadeUp .4s ease both;
+}
+#panel-tracker .r-stat:hover{transform:translateY(-3px);box-shadow:0 4px 24px rgba(0,0,0,0.08);}
+#panel-tracker .r-stat .rl{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:#7a6f62;margin-bottom:5px;}
+#panel-tracker .r-stat .rv{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;}
+#panel-tracker .r-stat .rs{font-size:.67rem;color:#7a6f62;margin-top:3px;}
+#panel-tracker .chart-label{font-size:.78rem;color:#7a6f62;margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+#panel-tracker .bar-wrap{
+  display:flex;align-items:flex-end;gap:6px;height:110px;
+  overflow-x:auto;padding-bottom:2px;scrollbar-width:thin;
+}
+#panel-tracker .bar-col{display:flex;flex-direction:column;align-items:center;min-width:36px;flex:1;}
+#panel-tracker .bar{
+  width:100%;border-radius:6px 6px 0 0;
+  transition:height .6s cubic-bezier(.34,1.56,.64,1);
+  cursor:default;position:relative;
+}
+#panel-tracker .bar::after{
+  content:attr(title);position:absolute;bottom:105%;left:50%;
+  transform:translateX(-50%);background:#1a1410;color:#fff;
+  padding:4px 8px;border-radius:6px;font-size:.65rem;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+#panel-tracker .bar:hover{opacity:.8;transform:scaleX(1.05);}
+#panel-tracker .bar:hover::after{opacity:1;}
+#panel-tracker .bar-val{font-size:.62rem;color:#1a1410;font-weight:700;margin-bottom:3px;}
+#panel-tracker .bar-lbl{font-size:.58rem;color:#7a6f62;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44px;}
+#panel-tracker .r-table-wrap{overflow-x:auto;margin-top:18px;border-radius:12px;border:1px solid #ddd8cc;}
+#panel-tracker .r-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+#panel-tracker .r-table th{
+  background:#1a1410;color:#fff;padding:10px 14px;
+  text-align:left;font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.06em;white-space:nowrap;
+}
+#panel-tracker .r-table th:first-child{border-radius:12px 0 0 0;}
+#panel-tracker .r-table th:last-child{border-radius:0 12px 0 0;}
+#panel-tracker .r-table td{padding:10px 14px;border-bottom:1px solid #ddd8cc;transition:background .2s;}
+#panel-tracker .r-table tr:hover td{background:#f5f0e8;}
+#panel-tracker .r-table tr:last-child td{border-bottom:none;}
+#panel-tracker .up{color:#c0392b;font-weight:700;}
+#panel-tracker .dn{color:#2c6e49;font-weight:700;}
+#panel-tracker .eq{color:#999;}
+#panel-tracker .records-section{margin-top:12px;}
+#panel-tracker .records-section h3{
+  font-family:'Playfair Display',serif;font-size:1.15rem;
+  margin-bottom:16px;color:#7a6f62;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+#panel-tracker .record-card{
+  background:#fffdf7;border-radius:16px;padding:20px 22px;
+  border:1px solid #ddd8cc;margin-bottom:14px;
+  display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  animation:ht-fadeUp .4s ease both;
+}
+#panel-tracker .record-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.13);}
+#panel-tracker .record-header{display:flex;justify-content:space-between;align-items:flex-start;}
+#panel-tracker .record-type{
+  font-size:.73rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;padding:4px 12px;border-radius:20px;color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+#panel-tracker .record-date{font-size:.8rem;color:#7a6f62;display:flex;align-items:center;gap:4px;}
+#panel-tracker .record-values{display:flex;flex-wrap:wrap;gap:14px;margin-top:4px;}
+#panel-tracker .val-item{display:flex;flex-direction:column;gap:2px;}
+#panel-tracker .val-label{font-size:.68rem;color:#7a6f62;text-transform:uppercase;letter-spacing:.06em;}
+#panel-tracker .val-num{font-size:1.15rem;font-weight:700;}
+#panel-tracker .record-note{
+  font-size:.84rem;color:#7a6f62;font-style:italic;
+  border-top:1px dashed #ddd8cc;padding-top:8px;margin-top:2px;
+  display:flex;align-items:flex-start;gap:6px;
+}
+#panel-tracker .btn-del{
+  background:none;border:none;color:#ddd;cursor:pointer;
+  font-size:1rem;padding:4px 8px;border-radius:8px;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+#panel-tracker .btn-del:hover{color:#c0392b;background:rgba(192,57,43,.08);transform:scale(1.1);}
+#panel-tracker .empty-state{
+  text-align:center;padding:48px 20px;color:#7a6f62;font-size:.95rem;
+  background:#fffdf7;border-radius:18px;border:2px dashed #ddd8cc;
+}
+#panel-tracker .c-weight{background:linear-gradient(135deg,#2c6e49,#3a8f60);}
+#panel-tracker .c-sugar{background:linear-gradient(135deg,#c0392b,#e74c3c);}
+#panel-tracker .c-bp{background:linear-gradient(135deg,#1a6fa8,#2980b9);}
+#panel-tracker .c-kft{background:linear-gradient(135deg,#7b5ea7,#9b59b6);}
+#panel-tracker .c-lft{background:linear-gradient(135deg,#d4850a,#e67e22);}
+#panel-tracker .c-hba1c{background:linear-gradient(135deg,#555,#777);}
+#panel-tracker .sync-bar{
+  margin-top:40px;background:#fffdf7;border-radius:18px;
+  border:1px solid #ddd8cc;padding:20px 24px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap;box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  animation:ht-fadeUp .5s ease .4s both;
+}
+#panel-tracker .sync-title{font-weight:700;font-size:.95rem;margin-bottom:3px;}
+#panel-tracker .sync-sub{font-size:.8rem;color:#7a6f62;}
+#panel-tracker .sync-btns{display:flex;gap:10px;flex-wrap:wrap;}
+#panel-tracker .sync-btn{
+  padding:11px 22px;border-radius:12px;font-size:.88rem;font-weight:600;
+  cursor:pointer;border:none;font-family:'DM Sans',sans-serif;
+  transition:all .3s cubic-bezier(.4,0,.2,1);display:inline-block;
+}
+#panel-tracker .export-btn{background:#1a1410;color:#fff;box-shadow:0 4px 14px rgba(26,20,16,.2);}
+#panel-tracker .import-btn{background:#f5f0e8;color:#1a1410;border:1.5px solid #ddd8cc !important;}
+#panel-tracker .sync-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15);}
+#panel-tracker .sync-btn:active{transform:scale(.97);}
+#panel-tracker #toast{
+  position:fixed;bottom:28px;right:24px;
+  background:linear-gradient(135deg,#1a1410,#2d2420);
+  color:#fff;padding:14px 24px;border-radius:14px;
+  font-size:.88rem;font-weight:500;
+  opacity:0;pointer-events:none;
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  z-index:999;transform:translateY(20px);
+  box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+#panel-tracker #toast.show{opacity:1;transform:translateY(0);}
+#panel-tracker .range-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:14px;}
+#panel-tracker .range-table th{background:#1a1410;color:#fff;padding:9px 14px;text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;}
+#panel-tracker .range-table td{padding:8px 14px;border-bottom:1px solid #ddd8cc;transition:background .2s;}
+#panel-tracker .range-table tr:hover td{background:#f5f0e0;}
+#panel-tracker .range-table tr:last-child td{border-bottom:none;}
+#panel-tracker .range-table tr:nth-child(even) td{background:#f9f6f0;}
+#panel-tracker .range-section{margin-top:20px;}
+#panel-tracker .range-title{font-size:.78rem;font-weight:700;color:#7a6f62;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+#panel-tracker .status-low{color:#1a6fa8;font-weight:700;}
+#panel-tracker .status-high{color:#c0392b;font-weight:700;}
+#panel-tracker .status-normal{color:#2c6e49;font-weight:700;}
+#panel-tracker .ai-summary-section{margin-top:20px;}
+#panel-tracker .ai-summary-box{
+  background:linear-gradient(135deg,#fff,#fdfaf5);
+  border:1.5px solid #ddd8cc;border-radius:14px;
+  padding:18px 20px;font-size:.9rem;line-height:1.8;
+  color:#1a1410;margin-top:10px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.04);
+}
+#panel-tracker .ai-loading{display:flex;align-items:center;gap:12px;color:#7a6f62;font-style:italic;}
+#panel-tracker .ai-spinner{
+  width:18px;height:18px;border:2.5px solid #ddd8cc;
+  border-top-color:#1a1410;border-radius:50%;display:inline-block;
+  animation:ht-spin .7s linear infinite;flex-shrink:0;
+}
+#panel-tracker .ai-summary-box p{margin-bottom:10px;}
+#panel-tracker .ai-summary-box p:last-child{margin-bottom:0;}
+#panel-tracker .ai-error{color:#c0392b;font-style:italic;}
+@keyframes ht-spin{to{transform:rotate(360deg)}}
+@keyframes ht-fadeUp{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:translateY(0);}
+}
+#panel-tracker .reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+#panel-tracker .reveal.visible{opacity:1;transform:translateY(0);}
+#panel-tracker .photo-circle-ht{
+  width:62px;height:62px;border-radius:50%;border:2.5px dashed rgba(255,255,255,0.5);
+  flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:rgba(255,255,255,0.08);transition:border-color .2s;
+}
+@media(max-width:600px){
+  #panel-tracker .field-row{grid-template-columns:1fr;}
+  #panel-tracker header{padding:16px;}
+  #panel-tracker .form-card{padding:18px 16px;}
+  #panel-tracker .report-panel{padding:16px;}
+  #panel-tracker .sync-bar{flex-direction:column;align-items:flex-start;gap:14px;}
+  #panel-tracker .tab{padding:8px 14px;font-size:.8rem;}
+  #panel-tracker .btn-add{width:100%;}
+  #panel-tracker .btn-report{width:100%;text-align:center;}
+  #panel-tracker .btn-row{flex-direction:column;}
+  #panel-tracker header h1{font-size:1.5rem;}
+}
+
+/* ══════════════════════════════════════
+   MEAL PLAN STYLES
+══════════════════════════════════════ */
+#panel-diet {
+  --mp-bg: #f7f5f2; --mp-surface: #ffffff; --mp-border: #e8e4de;
+  --mp-text: #1a1814; --mp-muted: #9a9590; --mp-accent: #2d6a4f;
+  --mp-accent-light: #e8f4ee; --mp-warn: #f4a261; --mp-time-color: #2d6a4f;
+  background: #f7f5f2;
+  font-family: 'DM Sans', sans-serif;
+  color: #1a1814;
+  min-height: 100vh;
+}
+#panel-diet * { box-sizing: border-box; }
+
+#panel-diet header { background: #1a1814; color: white; position: sticky; top: 44px; z-index: 200; box-shadow: 0 2px 20px rgba(0,0,0,0.15); }
+#panel-diet .header-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+#panel-diet .header-left h1 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; font-weight: 400; }
+#panel-diet .header-left p { font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-top: 3px; }
+#panel-diet .patient-tag { border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 5px 14px; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.65); white-space: nowrap; }
+#panel-diet .print-btn { background: #2d6a4f; color: white; border: none; border-radius: 8px; padding: 8px 16px; font-family: 'DM Sans', sans-serif; font-size: 0.72rem; cursor: pointer; transition: all 0.2s; }
+#panel-diet .print-btn:hover { background: #245a42; transform: translateY(-1px); }
+#panel-diet .day-tabs { background: #ffffff; border-bottom: 1px solid #e8e4de; overflow-x: auto; scrollbar-width: none; position: sticky; top: 105px; z-index: 150; }
+#panel-diet .day-tabs::-webkit-scrollbar { display: none; }
+#panel-diet .day-tabs-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; }
+#panel-diet .day-tab { padding: 13px 18px; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #9a9590; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; font-weight: 500; }
+#panel-diet .day-tab:hover { color: #2d6a4f; }
+#panel-diet .day-tab.active { color: #2d6a4f; border-bottom-color: #2d6a4f; }
+#panel-diet .page-layout { display: flex; max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; gap: 28px; align-items: flex-start; }
+#panel-diet .timeline-sidebar { width: 92px; flex-shrink: 0; position: sticky; top: 152px; display: flex; flex-direction: column; }
+#panel-diet .tl-label { font-size: 0.52rem; letter-spacing: 0.2em; text-transform: uppercase; color: #9a9590; margin-bottom: 12px; padding-left: 4px; }
+#panel-diet .tl-track { display: flex; flex-direction: column; width: 100%; }
+#panel-diet .tl-dot { display: flex; align-items: center; gap: 8px; cursor: pointer; width: 100%; padding: 6px 6px; border-radius: 8px; transition: background 0.2s; }
+#panel-diet .tl-dot:hover, #panel-diet .tl-dot.active { background: #e8f4ee; }
+#panel-diet .tl-circle { width: 9px; height: 9px; border-radius: 50%; background: #e8e4de; flex-shrink: 0; transition: all 0.2s; }
+#panel-diet .tl-dot.active .tl-circle, #panel-diet .tl-dot:hover .tl-circle { background: #2d6a4f; transform: scale(1.3); }
+#panel-diet .tl-time { font-size: 0.58rem; color: #9a9590; white-space: nowrap; font-weight: 500; line-height: 1.3; }
+#panel-diet .tl-dot.active .tl-time { color: #2d6a4f; font-weight: 600; }
+#panel-diet .tl-vline { width: 1px; height: 14px; background: #e8e4de; margin-left: 8px; }
+#panel-diet main { flex: 1; min-width: 0; }
+#panel-diet .meal-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+#panel-diet .meal-row td { background: #ffffff; padding: 0; vertical-align: top; }
+#panel-diet .meal-row td:first-child { border-radius: 12px 0 0 12px; border: 1px solid #e8e4de; border-right: none; width: 110px; }
+#panel-diet .meal-row td:last-child { border-radius: 0 12px 12px 0; border: 1px solid #e8e4de; border-left: none; }
+#panel-diet .meal-row.highlighted td {
+  border-color: #f59e0b !important;
+  background: linear-gradient(135deg, rgba(251,191,36,0.18) 0%, rgba(255,237,160,0.10) 100%) !important;
+  box-shadow: 0 0 0 2px rgba(251,191,36,0.35), 0 6px 32px rgba(245,158,11,0.22);
+  transition: all 0.4s ease;
+}
+#panel-diet .meal-row.highlighted td:first-child { border-left: 3px solid #f59e0b !important; }
+#panel-diet .meal-row.highlighted .time-label { color: #b45309 !important; }
+#panel-diet .time-cell { padding: 16px 12px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid #e8e4de; height: 100%; }
+#panel-diet .time-label { font-family: 'DM Serif Display', serif; font-size: 0.95rem; color: #2d6a4f; }
+#panel-diet .time-sub { font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9a9590; margin-top: 2px; }
+#panel-diet .time-tag { font-size: 0.52rem; color: #9a9590; margin-top: 5px; letter-spacing: 0.05em; }
+#panel-diet .items-cell { padding: 14px 16px; }
+#panel-diet .reminder { font-size: 0.68rem; color: #7a5a00; background: #fff8e1; border-left: 3px solid #f4a261; padding: 5px 9px; border-radius: 0 6px 6px 0; margin-bottom: 10px; }
+#panel-diet .food-items { display: flex; flex-wrap: wrap; gap: 6px; }
+#panel-diet .food-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #f7f5f2; border: 1px solid #e8e4de;
+  border-radius: 20px; padding: 5px 12px; font-size: 0.73rem;
+  cursor: pointer; transition: all 0.2s; user-select: none; color: #1a1814; line-height: 1.3;
+}
+#panel-diet .food-chip:hover { background: #e8f4ee; border-color: #2d6a4f; color: #2d6a4f; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(45,106,79,0.15); }
+#panel-diet .food-chip.has-recipe::after { content: ' 🍳'; font-size: 0.62rem; }
+#panel-diet .alerts { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#panel-diet .alert-card { background: #ffffff; border: 1px solid #e8e4de; border-radius: 12px; padding: 14px 16px; border-left: 3px solid #2d6a4f; }
+#panel-diet .alert-card.warn { border-left-color: #f4a261; }
+#panel-diet .alert-card.danger { border-left-color: #e63946; }
+#panel-diet .alert-card h4 { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9a9590; margin-bottom: 5px; }
+#panel-diet .alert-card p { font-size: 0.78rem; line-height: 1.6; }
+#panel-diet .mp-popup-overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,10,0.55); z-index: 10000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(4px); }
+#panel-diet .mp-popup-overlay.open { display: flex; }
+#panel-diet .mp-popup { background: #fff; border-radius: 20px; max-width: 530px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.25); animation: mp-popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); position: relative; }
+@keyframes mp-popIn { from { opacity:0; transform:scale(0.88) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+#panel-diet .mp-popup-header { padding: 22px 22px 14px; border-bottom: 1px solid #e8e4de; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: sticky; top: 0; background: #fff; border-radius: 20px 20px 0 0; z-index: 2; }
+#panel-diet .mp-popup-title { font-family: 'DM Serif Display', serif; font-size: 1.35rem; font-weight: 400; line-height: 1.2; }
+#panel-diet .mp-popup-subtitle { font-size: 0.63rem; letter-spacing: 0.1em; text-transform: uppercase; color: #9a9590; margin-top: 4px; }
+#panel-diet .mp-popup-close { background: #f7f5f2; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.2s; color: #1a1814; }
+#panel-diet .mp-popup-close:hover { background: #ffe0e0; color: #c00; }
+#panel-diet .mp-popup-body { padding: 18px 22px 22px; }
+#panel-diet .mp-popup-section { margin-bottom: 18px; }
+#panel-diet .mp-popup-section h4 { font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: #9a9590; margin-bottom: 8px; }
+#panel-diet .qty-box { background: #f7f5f2; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+#panel-diet .qty-info { font-size: 0.8rem; color: #9a9590; line-height: 1.5; }
+#panel-diet .ingr-table { width: 100%; border-collapse: collapse; }
+#panel-diet .ingr-table tr { border-bottom: 1px solid #e8e4de; }
+#panel-diet .ingr-table tr:last-child { border-bottom: none; }
+#panel-diet .ingr-table td { padding: 7px 4px; font-size: 0.8rem; }
+#panel-diet .ingr-table td:last-child { text-align: right; color: #2d6a4f; font-weight: 500; }
+#panel-diet .steps-list { list-style: none; counter-reset: steps; }
+#panel-diet .steps-list li { counter-increment: steps; display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #e8e4de; font-size: 0.8rem; line-height: 1.55; }
+#panel-diet .steps-list li:last-child { border-bottom: none; }
+#panel-diet .steps-list li::before { content: counter(steps); background: #2d6a4f; color: white; border-radius: 50%; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+#panel-diet .mp-benefits { display: flex; flex-wrap: wrap; gap: 6px; }
+#panel-diet .mp-benefit-chip { background: #e8f4ee; color: #2d6a4f; border-radius: 12px; padding: 4px 10px; font-size: 0.68rem; }
+#panel-diet .no-recipe-note { font-size: 0.82rem; color: #9a9590; line-height: 1.7; padding: 12px; background: #f7f5f2; border-radius: 10px; }
+#panel-diet footer { max-width: 1200px; margin: 0 auto; padding: 0 24px 40px; font-size: 0.65rem; color: #9a9590; text-align: center; line-height: 1.8; }
+@media (max-width: 680px) {
+  #panel-diet .page-layout { flex-direction: column; padding: 14px 14px 60px; gap: 14px; }
+  #panel-diet .timeline-sidebar { width: 100%; position: static; }
+  #panel-diet .tl-track { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  #panel-diet .tl-vline { display: none; }
+  #panel-diet .tl-dot { width: auto; padding: 4px 10px; border-radius: 20px; }
+  #panel-diet .alerts { grid-template-columns: 1fr; }
+  #panel-diet .patient-tag { display: none; }
+  #panel-diet .meal-row td:first-child { width: 80px; }
+  #panel-diet .time-label { font-size: 0.8rem; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══ SWITCHER BAR ══ -->
+<div class="app-switcher">
+  <button class="switcher-btn active" id="btn-tracker" onclick="switchApp('tracker')">
+    📊 Health Tracker
+  </button>
+  <div class="switcher-divider"></div>
+  <button class="switcher-btn" id="btn-diet" onclick="switchApp('diet')">
+    🥗 Weekly Diet Plan
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════
+     PANEL 1: HEALTH TRACKER
+══════════════════════════════════════ -->
+<div class="app-panel active" id="panel-tracker">
+
+<header>
+  <div style="display:flex;align-items:center;gap:18px">
+    <div id="photo-circle" class="photo-circle-ht" onclick="document.getElementById('photo-input').click()" title="Click to upload photo">
+      <span id="photo-placeholder" style="font-size:1.5rem;color:rgba(255,255,255,0.6)">SA</span>
+      <img id="photo-img" style="display:none;width:100%;height:100%;object-fit:cover">
+    </div>
+    <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="loadPhoto(event)">
+    <div>
+      <h1>Sajid Anwar</h1>
+      <p>Health Records</p>
+      <p id="abbu-info" style="color:#bbb;font-size:.82rem;margin-top:3px;font-weight:300"></p>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="summary" id="summary"></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="setTab('all')">All Records</div>
+    <div class="tab" onclick="setTab('weight')">Weight</div>
+    <div class="tab" onclick="setTab('sugar')">Blood Sugar</div>
+    <div class="tab" onclick="setTab('bp')">Blood Pressure</div>
+    <div class="tab" onclick="setTab('kft')">KFT</div>
+    <div class="tab" onclick="setTab('lft')">LFT</div>
+    <div class="tab" onclick="setTab('hba1c')">HbA1c</div>
+  </div>
+
+  <div id="forms">
+    <!-- WEIGHT -->
+    <div class="sec-wrap" id="sec-weight">
+      <div class="form-card" id="fc-weight">
+        <h2>⏲️ Weight</h2>
+        <div class="fields">
+          <div class="field-row">
+            <div class="field"><label>Date</label><input type="date" id="w-date"></div>
+            <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="w-kg" placeholder="e.g. 72.5"></div>
+          </div>
+          <div class="field"><label>Note (optional)</label><textarea id="w-note" placeholder="Any observations..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-add" onclick="addRecord('weight')">+ Add Entry</button>
+          <button class="btn-report" id="rb-weight" onclick="toggleReport('weight')">📊 View Report</button>
+        </div>
+      </div>
+      <div class="report-panel" id="rpt-weight"></div>
+    </div>
+
+    <!-- BLOOD SUGAR -->
+    <div class="sec-wrap" id="sec-sugar">
+      <div class="form-card" id="fc-sugar">
+        <h2>🩸 Blood Sugar</h2>
+        <div class="fields">
+          <div class="field-row">
+            <div class="field"><label>Date</label><input type="date" id="s-date"></div>
+            <div class="field"><label>Type</label>
+              <select id="s-type"><option>Fasting</option><option>Post-meal (PP)</option><option>Random</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Blood Sugar (mg/dL)</label><input type="number" id="s-val" placeholder="e.g. 126"></div>
+          <div class="field"><label>Note (optional)</label><textarea id="s-note" placeholder="Any observations..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-add" onclick="addRecord('sugar')">+ Add Entry</button>
+          <button class="btn-report" id="rb-sugar" onclick="toggleReport('sugar')">📊 View Report</button>
+        </div>
+      </div>
+      <div class="report-panel" id="rpt-sugar"></div>
+    </div>
+
+    <!-- BLOOD PRESSURE -->
+    <div class="sec-wrap" id="sec-bp">
+      <div class="form-card" id="fc-bp">
+        <h2>❤️ Blood Pressure</h2>
+        <div class="fields">
+          <div class="field-row">
+            <div class="field"><label>Date</label><input type="date" id="bp-date"></div>
+            <div class="field"><label>Systolic (mmHg)</label><input type="number" id="bp-sys" placeholder="e.g. 120"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Diastolic (mmHg)</label><input type="number" id="bp-dia" placeholder="e.g. 80"></div>
+            <div class="field"><label>Pulse (bpm)</label><input type="number" id="bp-pulse" placeholder="optional"></div>
+          </div>
+          <div class="field"><label>Note (optional)</label><textarea id="bp-note" placeholder="Any observations..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-add" onclick="addRecord('bp')">+ Add Entry</button>
+          <button class="btn-report" id="rb-bp" onclick="toggleReport('bp')">📊 View Report</button>
+        </div>
+      </div>
+      <div class="report-panel" id="rpt-bp"></div>
+    </div>
+
+    <!-- KFT -->
+    <div class="sec-wrap" id="sec-kft">
+      <div class="form-card" id="fc-kft">
+        <h2>🫘 KFT (Kidney Function Test)</h2>
+        <div class="fields">
+          <div class="field"><label>Date</label><input type="date" id="kft-date"></div>
+          <div class="field-row">
+            <div class="field"><label>Creatinine (mg/dL)</label><input type="number" step="0.1" id="kft-cr" placeholder="e.g. 1.0"></div>
+            <div class="field"><label>Urea (mg/dL)</label><input type="number" id="kft-ur" placeholder="e.g. 30"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>BUN (mg/dL)</label><input type="number" step="0.1" id="kft-bun" placeholder="optional"></div>
+            <div class="field"><label>eGFR (mL/min)</label><input type="number" id="kft-gfr" placeholder="optional"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Na⁺ (mEq/L)</label><input type="number" step="0.1" id="kft-na" placeholder="optional"></div>
+            <div class="field"><label>K⁺ (mEq/L)</label><input type="number" step="0.1" id="kft-k" placeholder="optional"></div>
+          </div>
+          <div class="field"><label>Note (optional)</label><textarea id="kft-note" placeholder="Any observations..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-add" onclick="addRecord('kft')">+ Add Entry</button>
+          <button class="btn-report" id="rb-kft" onclick="toggleReport('kft')">📊 View Report</button>
+        </div>
+      </div>
+      <div class="report-panel" id="rpt-kft"></div>
+    </div>
+
+    <!-- LFT -->
+    <div class="sec-wrap" id="sec-lft">
+      <div class="form-card" id="fc-lft">
+        <h2>🫀 LFT (Liver Function Test)</h2>
+        <div class="fields">
+          <div class="field"><label>Date</label><input type="date" id="lft-date"></div>
+          <div class="field-row">
+            <div class="field"><label>SGOT/AST (U/L)</label><input type="number" id="lft-ast" placeholder="e.g. 35"></div>
+            <div class="field"><label>SGPT/ALT (U/L)</label><input type="number" id="lft-alt" placeholder="e.g. 40"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Bilirubin Total (mg/dL)</label><input type="number" step="0.1" id="lft-bil" placeholder="optional"></div>
+            <div class="field"><label>Albumin (g/dL)</label><input type="number" step="0.1" id="lft-alb" placeholder="optional"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>ALP (U/L)</label><input type="number" id="lft-alp" placeholder="optional"></div>
+            <div class="field"><label>GGT (U/L)</label><input type="number" id="lft-ggt" placeholder="optional"></div>
+          </div>
+          <div class="field"><label>Note (optional)</label><textarea id="lft-note" placeholder="Any observations..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-add" onclick="addRecord('lft')">+ Add Entry</button>
+          <button class="btn-report" id="rb-lft" onclick="toggleReport('lft')">📊 View Report</button>
+        </div>
+      </div>
+      <div class="report-panel" id="rpt-lft"></div>
+    </div>
+
+    <!-- HbA1c -->
+    <div class="sec-wrap" id="sec-hba1c">
+      <div class="form-card" id="fc-hba1c">
+        <h2>💧 HbA1c</h2>
+        <div class="fields">
+          <div class="field-row">
+            <div class="field"><label>Date</label><input type="date" id="h-date"></div>
+            <div class="field"><label>HbA1c (%)</label><input type="number" step="0.1" id="h-val" placeholder="e.g. 6.5"></div>
+          </div>
+          <div class="field"><label>Note (optional)</label><textarea id="h-note" placeholder="Any observations..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-add" onclick="addRecord('hba1c')">+ Add Entry</button>
+          <button class="btn-report" id="rb-hba1c" onclick="toggleReport('hba1c')">📊 View Report</button>
+        </div>
+      </div>
+      <div class="report-panel" id="rpt-hba1c"></div>
+    </div>
+  </div>
+
+  <div class="records-section">
+    <h3>📋 Recorded Entries</h3>
+    <div id="records-list"></div>
+  </div>
+
+  <div class="sync-bar">
+    <div>
+      <div class="sync-title">📱 Multi-Device Sync</div>
+      <div class="sync-sub">Export your data on this device · Import it on another device.</div>
+    </div>
+    <div class="sync-btns">
+      <button class="sync-btn export-btn" onclick="exportData()">⬆ Export Data</button>
+      <label class="sync-btn import-btn">
+        ⬇ Import Data
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div style="text-align:center;margin-top:28px;font-size:.78rem;color:#7a6f62;padding-bottom:10px;">© Aale 2026</div>
+</div>
+
+</div><!-- end panel-tracker -->
+
+
+<!-- ══════════════════════════════════════
+     PANEL 2: DIET PLAN
+══════════════════════════════════════ -->
+<div class="app-panel" id="panel-diet">
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <h1>Weekly Diet Plan 2026</h1>
+      <p>Diabetic · Hypertensive · BPH · Pacemaker — Click any food for recipe</p>
+    </div>
+    <div class="patient-tag">Sajid Anwar · 65 Male</div>
+    <button class="print-btn" onclick="window.print()">⬇ Print / PDF</button>
+  </div>
+</header>
+
+<div class="day-tabs">
+  <div class="day-tabs-inner" id="day-tabs"></div>
+</div>
+
+<div class="page-layout">
+  <div class="timeline-sidebar">
+    <div class="tl-label">Schedule</div>
+    <div class="tl-track" id="timeline"></div>
+  </div>
+  <main>
+    <div id="meal-view"></div>
+    <div class="alerts">
+      <div class="alert-card danger"><h4>⚠️ Blood Sugar</h4><p>Check glucose on waking and before every meal. Keep glucose tablets bedside. Never skip a meal with diabetes medication.</p></div>
+      <div class="alert-card warn"><h4>💊 Pacemaker</h4><p>Avoid excess caffeine. No large fluid intake at once. Eat slowly. Stop if chest discomfort during or after meals.</p></div>
+      <div class="alert-card"><h4>🫀 BP & Prostate</h4><p>Limit sodium strictly — no pickles or papads. Pumpkin seeds daily for prostate. Fennel seeds after every lunch.</p></div>
+      <div class="alert-card warn"><h4>🥛 Dairy</h4><p>Use A2/toned/lactose-free milk only. Greek yogurt is fine. Check labels for hidden milk solids or whey protein.</p></div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <p>© Aale 2026</p>
+  <p style="margin-top:4px">Always consult your physician before dietary changes. This plan is a guide, not a medical prescription.</p>
+</footer>
+
+<!-- MEAL PLAN POPUP -->
+<div class="mp-popup-overlay" id="mp-popup-overlay" onclick="mpCloseOverlay(event)">
+  <div class="mp-popup" id="mp-popup-box">
+    <div class="mp-popup-header">
+      <div>
+        <div class="mp-popup-title" id="mp-popup-title"></div>
+        <div class="mp-popup-subtitle" id="mp-popup-subtitle"></div>
+      </div>
+      <button class="mp-popup-close" onclick="mpCloseDirect()">✕</button>
+    </div>
+    <div class="mp-popup-body" id="mp-popup-body"></div>
+  </div>
+</div>
+
+</div><!-- end panel-diet -->
+
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+
+// ── APP SWITCHER ──────────────────────────────────────────────────────────────
+function switchApp(app) {
+  document.querySelectorAll('.app-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.switcher-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + app).classList.add('active');
+  document.getElementById('btn-' + app).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════
+// HEALTH TRACKER JS
+// ══════════════════════════════════════
+let records = JSON.parse(localStorage.getItem('fatherHealth') || '[]');
+let currentTab = 'all';
+const colorMap  = {weight:'c-weight',sugar:'c-sugar',bp:'c-bp',kft:'c-kft',lft:'c-lft',hba1c:'c-hba1c'};
+const labelMap  = {weight:'Weight',sugar:'Blood Sugar',bp:'Blood Pressure',kft:'KFT',lft:'LFT',hba1c:'HbA1c'};
+const colorVar  = {weight:'#2c6e49',sugar:'#c0392b',bp:'#1a6fa8',kft:'#7b5ea7',lft:'#d4850a',hba1c:'#555'};
+
+document.querySelectorAll('#panel-tracker input[type="date"]').forEach(el => el.value = new Date().toISOString().split('T')[0]);
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('#panel-tracker .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#panel-tracker .tab').forEach(t => {
+    const txt = t.textContent.trim().toLowerCase();
+    if (tab === 'all' && txt === 'all records') t.classList.add('active');
+    else if (tab !== 'all' && txt.includes((labelMap[tab]||'').toLowerCase().split(' ')[0])) t.classList.add('active');
+  });
+  ['weight','sugar','bp','kft','lft','hba1c'].forEach(f => {
+    document.getElementById('sec-'+f).style.display = (tab === 'all' || tab === f) ? '' : 'none';
+  });
+  renderRecords();
+}
+
+function toggleReport(type) {
+  const panel = document.getElementById('rpt-'+type);
+  const btn   = document.getElementById('rb-'+type);
+  const fc    = document.getElementById('fc-'+type);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  btn.classList.toggle('on', !isOpen);
+  fc.style.borderRadius = !isOpen ? '16px 16px 0 0' : '16px';
+  fc.style.borderBottom = !isOpen ? 'none' : '';
+  fc.style.boxShadow    = !isOpen ? 'none' : 'var(--shadow)';
+  if (!isOpen) renderReport(type);
+  else panel.innerHTML = '';
+}
+
+function renderReport(type) {
+  const panel = document.getElementById('rpt-'+type);
+  const recs  = records.filter(r => r.type === type && r.date).sort((a,b) => a.date.localeCompare(b.date));
+  if (!recs.length) {
+    panel.innerHTML = '<div class="rpt-head">📊 '+labelMap[type]+' Report</div><div class="empty-state" style="padding:14px 0">No entries yet.</div>'+renderRangeTable(type);
+    return;
+  }
+  const seriesMap = {};
+  recs.forEach(r => r.values.forEach(v => {
+    const num = parseFloat(v.val);
+    if (isNaN(num)) return;
+    if (!seriesMap[v.label]) seriesMap[v.label] = [];
+    seriesMap[v.label].push({date:r.date, val:num, note:r.note||''});
+  }));
+  const allLabels = Object.keys(seriesMap);
+  const primaryLabel = allLabels[0];
+  const primary = seriesMap[primaryLabel] || [];
+  const allVals = primary.map(x => x.val);
+  const first = primary[0], last = primary[primary.length-1];
+  const hi = Math.max(...allVals), lo = Math.min(...allVals);
+  const avg = (allVals.reduce((a,b)=>a+b,0)/allVals.length).toFixed(1);
+  const unit = (recs[0].values.find(v=>v.label===primaryLabel)?.val||'').replace(/[\d.\-\s]/g,'').trim();
+  const totalChange = primary.length > 1 ? (last.val - first.val).toFixed(1) : null;
+  const dirColor = totalChange > 0 ? '#c0392b' : totalChange < 0 ? '#2c6e49' : '#888';
+  const dirArrow = totalChange > 0 ? '▲' : totalChange < 0 ? '▼' : '=';
+  const statsHTML = `<div class="r-stats">
+    <div class="r-stat"><div class="rl">First</div><div class="rv">${first.val}<small style="font-size:.65rem"> ${unit}</small></div><div class="rs">${first.date}</div></div>
+    <div class="r-stat"><div class="rl">Latest</div><div class="rv">${last.val}<small style="font-size:.65rem"> ${unit}</small></div><div class="rs">${last.date}</div></div>
+    ${totalChange!==null?`<div class="r-stat"><div class="rl">Total Change</div><div class="rv" style="color:${dirColor}">${dirArrow} ${Math.abs(totalChange)}</div><div class="rs">${unit}</div></div>`:''}
+    <div class="r-stat"><div class="rl">Lowest</div><div class="rv" style="color:#2c6e49">${lo}</div><div class="rs">${unit}</div></div>
+    <div class="r-stat"><div class="rl">Highest</div><div class="rv" style="color:#c0392b">${hi}</div><div class="rs">${unit}</div></div>
+    <div class="r-stat"><div class="rl">Average</div><div class="rv">${avg}</div><div class="rs">${unit} · ${recs.length} readings</div></div>
+  </div>`;
+  const range = hi - lo || 1, maxH = 80;
+  const bars = primary.map(r => {
+    const h = Math.max(10, Math.round(((r.val-lo)/range)*maxH)+10);
+    return `<div class="bar-col"><div class="bar-val">${r.val}</div><div class="bar" style="height:${h}px;background:${colorVar[type]}" title="${r.date}: ${r.val} ${unit}"></div><div class="bar-lbl">${r.date.slice(5)}</div></div>`;
+  }).join('');
+  const chartHTML = `<div class="chart-label">${primaryLabel} over time</div><div class="bar-wrap">${bars}</div>`;
+  const headerCells = allLabels.map(l=>`<th>${l}</th>`).join('');
+  const tableRows = recs.map((r,i) => {
+    let chg='—', cls='eq';
+    if (i > 0) {
+      const pv = parseFloat(recs[i-1].values.find(v=>v.label===primaryLabel)?.val||'');
+      const cv = parseFloat(r.values.find(v=>v.label===primaryLabel)?.val||'');
+      if (!isNaN(pv)&&!isNaN(cv)) {
+        const d = (cv-pv).toFixed(1);
+        if(d>0){chg=`▲ +${d}`;cls='up';}
+        else if(d<0){chg=`▼ ${d}`;cls='dn';}
+        else chg='= Same';
+      }
+    }
+    const valCells = allLabels.map(lbl=>`<td>${r.values.find(v=>v.label===lbl)?.val||'—'}</td>`).join('');
+    return `<tr><td>${i+1}</td><td>${r.date}</td>${valCells}<td class="${cls}">${chg}</td><td style="color:#7a6f62;font-style:italic;font-size:.78rem">${r.note||''}</td></tr>`;
+  }).join('');
+  const tableHTML = `<div class="r-table-wrap"><table class="r-table"><thead><tr><th>#</th><th>Date</th>${headerCells}<th>Change</th><th>Note</th></tr></thead><tbody>${tableRows}</tbody></table></div>`;
+  panel.innerHTML = `<div class="rpt-head">📊 ${labelMap[type]} Report</div>${statsHTML}${chartHTML}${tableHTML}${renderRangeTable(type)}<div class="ai-summary-section"><div class="range-title">🩺 Medical Summary</div><div class="ai-summary-box" id="ai-box-${type}"><div class="ai-loading"><span class="ai-spinner"></span> Analysing Abbu's records...</div></div></div>`;
+  generateAISummary(type, recs, normalRanges[type]);
+}
+
+function addRecord(type) {
+  let entry = {id:Date.now(), type, date:new Date().toISOString().split('T')[0], note:'', values:[]};
+  if (type==='weight') {
+    const kg=document.getElementById('w-kg').value;
+    if (!kg) return alert('Please enter weight.');
+    entry.date=document.getElementById('w-date').value;
+    entry.values=[{label:'Weight',val:kg+' kg'}];
+    entry.note=document.getElementById('w-note').value;
+    document.getElementById('w-kg').value=''; document.getElementById('w-note').value='';
+  } else if (type==='sugar') {
+    const v=document.getElementById('s-val').value;
+    if (!v) return alert('Please enter blood sugar value.');
+    entry.date=document.getElementById('s-date').value;
+    entry.values=[{label:document.getElementById('s-type').value,val:v+' mg/dL'}];
+    entry.note=document.getElementById('s-note').value;
+    document.getElementById('s-val').value=''; document.getElementById('s-note').value='';
+  } else if (type==='bp') {
+    const sys=document.getElementById('bp-sys').value,dia=document.getElementById('bp-dia').value;
+    if (!sys||!dia) return alert('Please enter both systolic and diastolic.');
+    entry.date=document.getElementById('bp-date').value;
+    entry.values=[{label:'Systolic',val:sys+' mmHg'},{label:'Diastolic',val:dia+' mmHg'}];
+    const p=document.getElementById('bp-pulse').value; if(p) entry.values.push({label:'Pulse',val:p+' bpm'});
+    entry.note=document.getElementById('bp-note').value;
+    ['bp-sys','bp-dia','bp-pulse','bp-note'].forEach(id=>document.getElementById(id).value='');
+  } else if (type==='kft') {
+    const cr=document.getElementById('kft-cr').value,ur=document.getElementById('kft-ur').value;
+    if (!cr&&!ur) return alert('Please enter at least Creatinine or Urea.');
+    entry.date=document.getElementById('kft-date').value;
+    if(cr) entry.values.push({label:'Creatinine',val:cr+' mg/dL'});
+    if(ur) entry.values.push({label:'Urea',val:ur+' mg/dL'});
+    const bun=document.getElementById('kft-bun').value; if(bun) entry.values.push({label:'BUN',val:bun+' mg/dL'});
+    const gfr=document.getElementById('kft-gfr').value; if(gfr) entry.values.push({label:'eGFR',val:gfr+' mL/min'});
+    const na=document.getElementById('kft-na').value; if(na) entry.values.push({label:'Na⁺',val:na+' mEq/L'});
+    const k=document.getElementById('kft-k').value; if(k) entry.values.push({label:'K⁺',val:k+' mEq/L'});
+    entry.note=document.getElementById('kft-note').value;
+    ['kft-cr','kft-ur','kft-bun','kft-gfr','kft-na','kft-k','kft-note'].forEach(id=>document.getElementById(id).value='');
+  } else if (type==='lft') {
+    const ast=document.getElementById('lft-ast').value,alt=document.getElementById('lft-alt').value;
+    if (!ast&&!alt) return alert('Please enter at least SGOT or SGPT.');
+    entry.date=document.getElementById('lft-date').value;
+    if(ast) entry.values.push({label:'SGOT/AST',val:ast+' U/L'});
+    if(alt) entry.values.push({label:'SGPT/ALT',val:alt+' U/L'});
+    const bil=document.getElementById('lft-bil').value; if(bil) entry.values.push({label:'Bilirubin',val:bil+' mg/dL'});
+    const alb=document.getElementById('lft-alb').value; if(alb) entry.values.push({label:'Albumin',val:alb+' g/dL'});
+    const alp=document.getElementById('lft-alp').value; if(alp) entry.values.push({label:'ALP',val:alp+' U/L'});
+    const ggt=document.getElementById('lft-ggt').value; if(ggt) entry.values.push({label:'GGT',val:ggt+' U/L'});
+    entry.note=document.getElementById('lft-note').value;
+    ['lft-ast','lft-alt','lft-bil','lft-alb','lft-alp','lft-ggt','lft-note'].forEach(id=>document.getElementById(id).value='');
+  } else if (type==='hba1c') {
+    const v=document.getElementById('h-val').value;
+    if (!v) return alert('Please enter HbA1c value.');
+    entry.date=document.getElementById('h-date').value;
+    entry.values=[{label:'HbA1c',val:v+'%'}];
+    entry.note=document.getElementById('h-note').value;
+    document.getElementById('h-val').value=''; document.getElementById('h-note').value='';
+  }
+  records.unshift(entry);
+  save(); renderRecords(); renderSummary();
+  const p=document.getElementById('rpt-'+type);
+  if(p&&p.classList.contains('open')) renderReport(type);
+}
+
+function deleteRecord(id) {
+  const type=records.find(r=>r.id===id)?.type;
+  if (!confirm('Delete this entry?')) return;
+  records=records.filter(r=>r.id!==id);
+  save(); renderRecords(); renderSummary();
+  if(type){const p=document.getElementById('rpt-'+type);if(p&&p.classList.contains('open'))renderReport(type);}
+}
+
+function save(){localStorage.setItem('fatherHealth',JSON.stringify(records));}
+
+function renderRecords(){
+  const list=document.getElementById('records-list');
+  const filtered=currentTab==='all'?records:records.filter(r=>r.type===currentTab);
+  if(!filtered.length){list.innerHTML='<div class="empty-state">No entries yet. Add your first reading above! 📝</div>';return;}
+  list.innerHTML=filtered.map(r=>`
+    <div class="record-card">
+      <div class="record-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="record-type ${colorMap[r.type]}">${labelMap[r.type]}</span>
+          <span class="record-date">📅 ${r.date||'No date'}</span>
+        </div>
+        <button class="btn-del" onclick="deleteRecord(${r.id})">✕</button>
+      </div>
+      <div class="record-values">
+        ${r.values.map(v=>`<div class="val-item"><span class="val-label">${v.label}</span><span class="val-num">${v.val}</span></div>`).join('')}
+      </div>
+      ${r.note?`<div class="record-note">💬 ${r.note}</div>`:''}
+    </div>`).join('');
+}
+
+function renderSummary(){
+  document.getElementById('summary').innerHTML=['weight','sugar','bp','kft','lft','hba1c'].map(t=>{
+    const count=records.filter(r=>r.type===t).length;
+    const last=records.find(r=>r.type===t);
+    return `<div class="sum-card"><div class="lbl">${labelMap[t]}</div><div class="cnt">${count}</div><div class="lst">${last?'Last: '+(last.date||'N/A'):'No entries'}</div></div>`;
+  }).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function exportData(){
+  if(!records.length) return showToast('⚠️ No records to export yet!');
+  const blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),records},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='fathers-health-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  showToast('✅ Data exported!');
+}
+
+function importData(event){
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const parsed=JSON.parse(e.target.result);
+      const incoming=parsed.records||parsed;
+      if(!Array.isArray(incoming)) throw new Error('Invalid format');
+      const existingIds=new Set(records.map(r=>r.id));
+      const added=incoming.filter(r=>!existingIds.has(r.id));
+      records=[...records,...added].sort((a,b)=>b.id-a.id);
+      save(); renderRecords(); renderSummary();
+      showToast(`✅ Imported ${added.length} new record(s)!`);
+    }catch{showToast('❌ Invalid file.');}
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+const normalRanges = {
+  weight:[{test:'BMI',normal:'18.5–24.9',unit:'kg/m²',low:'<18.5 Underweight',high:'>24.9 Overweight'}],
+  sugar:[{test:'Fasting',normal:'70–99',unit:'mg/dL',low:'<70 Hypoglycemia',high:'>125 Diabetes'},{test:'Post-meal 2hr',normal:'<140',unit:'mg/dL',low:'—',high:'>200 Diabetes'},{test:'Random',normal:'<140',unit:'mg/dL',low:'<70 Hypoglycemia',high:'>200 Diabetes'}],
+  bp:[{test:'Systolic',normal:'90–120',unit:'mmHg',low:'<90 Low BP',high:'>140 High BP'},{test:'Diastolic',normal:'60–80',unit:'mmHg',low:'<60 Low BP',high:'>90 High BP'},{test:'Pulse',normal:'60–100',unit:'bpm',low:'<60 Bradycardia',high:'>100 Tachycardia'}],
+  kft:[{test:'Creatinine (Male)',normal:'0.7–1.3',unit:'mg/dL',low:'<0.7',high:'>1.3 Kidney concern'},{test:'Urea',normal:'7–45',unit:'mg/dL',low:'<7',high:'>45 Elevated'},{test:'BUN',normal:'8–20',unit:'mg/dL',low:'<8',high:'>20 Elevated'},{test:'eGFR (Male)',normal:'≥90',unit:'mL/min/1.73m²',low:'<60 CKD concern',high:'—'},{test:'Sodium (Na⁺)',normal:'136–145',unit:'mEq/L',low:'<136 Hyponatremia',high:'>145 Hypernatremia'},{test:'Potassium (K⁺)',normal:'3.5–5.1',unit:'mEq/L',low:'<3.5 Hypokalemia',high:'>5.1 Hyperkalemia'}],
+  lft:[{test:'SGOT/AST',normal:'10–40',unit:'U/L',low:'—',high:'>40 Elevated'},{test:'SGPT/ALT',normal:'7–56',unit:'U/L',low:'—',high:'>56 Elevated'},{test:'Bilirubin Total',normal:'0.2–1.2',unit:'mg/dL',low:'—',high:'>1.2 Jaundice risk'},{test:'Albumin',normal:'3.4–5.4',unit:'g/dL',low:'<3.4 Low',high:'—'},{test:'ALP',normal:'44–147',unit:'U/L',low:'—',high:'>147 Elevated'},{test:'GGT (Male)',normal:'8–61',unit:'U/L',low:'—',high:'>61 Elevated'}],
+  hba1c:[{test:'HbA1c',normal:'<5.7',unit:'%',low:'—',high:'5.7–6.4% Pre-diabetes · ≥6.5% Diabetes'}],
+};
+
+function renderRangeTable(type) {
+  const ranges = normalRanges[type];
+  if (!ranges) return '';
+  const rows = ranges.map(r => `<tr><td>${r.test}</td><td class="status-normal">${r.normal}</td><td>${r.unit}</td><td class="status-low">${r.low}</td><td class="status-high">${r.high}</td></tr>`).join('');
+  return `<div class="range-section"><div class="range-title">📏 Normal Reference Ranges (Male)</div><div style="overflow-x:auto"><table class="range-table"><thead><tr><th>Test</th><th>Normal Range</th><th>Unit</th><th>Low</th><th>High</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+async function generateAISummary(type, recs, ranges) {
+  const box = document.getElementById('ai-box-' + type);
+  if (!box) return;
+  const recent = recs.slice(-10);
+  const dataText = recent.map((r,i) => {
+    const vals = r.values.map(v => v.label + ': ' + v.val).join(', ');
+    return `Entry ${i+1} (${r.date}): ${vals}${r.note ? ' | Note: ' + r.note : ''}`;
+  }).join('\n');
+  const rangeText = ranges ? ranges.map(r => `${r.test}: Normal ${r.normal} ${r.unit}${r.low!=='—'?', Low: '+r.low:''}${r.high!=='—'?', High: '+r.high:''}`).join('\n') : 'Standard ranges apply.';
+  const prompt = `You are a knowledgeable medical professional reviewing health records for a male patient named Sajid Anwar (Abbu).\n\nHere are his recent ${labelMap[type]} readings:\n${dataText}\n\nNormal reference ranges for males:\n${rangeText}\n\nPlease write a brief, plain-English medical summary (3-5 sentences) that:\n1. Comments on the trend (improving, worsening, stable)\n2. Flags any values outside normal range\n3. Gives a simple practical note or recommendation\n4. Is warm and easy for a family member to understand\n\nDo not use bullet points. Write in short paragraphs. Do not say "I" or "As an AI". Be direct and helpful.`;
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '';
+    if (!text) throw new Error('No response');
+    box.innerHTML = text.split('\n').filter(p=>p.trim()).map(p=>`<p>${p.trim()}</p>`).join('');
+  } catch(e) {
+    box.innerHTML = '<span class="ai-error">⚠️ Could not generate summary.</span>';
+  }
+}
+
+function loadPhoto(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('photo-img').src = e.target.result;
+    document.getElementById('photo-img').style.display = 'block';
+    document.getElementById('photo-placeholder').style.display = 'none';
+    document.getElementById('photo-circle').style.border = '2.5px solid rgba(255,255,255,0.6)';
+    localStorage.setItem('abbuPhoto', e.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+const savedPhoto = localStorage.getItem('abbuPhoto');
+if (savedPhoto) {
+  document.getElementById('photo-img').src = savedPhoto;
+  document.getElementById('photo-img').style.display = 'block';
+  document.getElementById('photo-placeholder').style.display = 'none';
+  document.getElementById('photo-circle').style.border = '2.5px solid rgba(255,255,255,0.6)';
+}
+
+(function() {
+  const dob = new Date(1962, 0, 3);
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  document.getElementById('abbu-info').textContent = 'Male · DOB: 03 Jan 1962 · Age: ' + age + ' years · Height: 5ft 5in · Blood Group: O+';
+})();
+
+renderSummary(); renderRecords(); setTab('all');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, {threshold:0.1});
+document.querySelectorAll('#panel-tracker .sec-wrap, #panel-tracker .sum-card, #panel-tracker .sync-bar').forEach(el => {
+  el.classList.add('reveal'); observer.observe(el);
+});
+
+
+// ══════════════════════════════════════
+// MEAL PLAN JS
+// ══════════════════════════════════════
+const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const slots = [
+  { id:'wake',    time:'4:30–5:00', label:'AM',    tag:'Early Rise' },
+  { id:'bfast',   time:'6:30',      label:'AM',    tag:'Breakfast'  },
+  { id:'calorie', time:'9:30',      label:'AM',    tag:'Snack'      },
+  { id:'pregut',  time:'12:45',     label:'PM',    tag:'Gut Health' },
+  { id:'lunch',   time:'1:00',      label:'PM',    tag:'Main Meal'  },
+  { id:'postl',   time:'After',     label:'Lunch', tag:'Digestive'  },
+  { id:'snack',   time:'4:30',      label:'PM',    tag:'Snack'      },
+  { id:'dinner',  time:'7:00',      label:'PM',    tag:'Main Meal'  },
+];
+const weeklyMeals = {
+  wake:    ['1 date + 1 apple + 1 soaked munakka + 5 soaked almonds + 1 walnut','1 date + 1 guava + 1 soaked munakka + 5 soaked almonds + 1 walnut','1 date + 1 apple + 1 soaked munakka + 5 soaked almonds + 1 walnut','1 date + 1 guava + 1 soaked munakka + 5 soaked almonds + 1 walnut','1 date + 1 apple + 1 soaked munakka + 5 soaked almonds + 1 walnut','1 date + 1 guava + 1 soaked munakka + 5 soaked almonds + 1 walnut','1 date + 1 apple + 1 soaked munakka + 5 soaked almonds + 1 walnut'],
+  bfast:   ['Ragi porridge 40g + almond milk 200ml','2 eggs omelette with spinach + 1 multigrain roti + avocado 40g','Vegetable oats 40g + coconut water','Oats 40g + A2 toned lactose free milk','2 eggs omelette with spinach + 1 multigrain roti + avocado 40g','Vegetable oats 40g + coconut water','Oats 40g + chicken broth soup'],
+  calorie: ['Yogurt bowl + blueberries weekly','Yogurt bowl','Yogurt bowl','Yogurt bowl','Yogurt bowl + fig weekly','Yogurt bowl','Yogurt bowl'],
+  pregut:  ['½ tsp ginger + lemon','½ grated amla + lemon','½ tsp ginger + lemon','½ grated amla + lemon','½ tsp ginger + lemon','½ grated amla + lemon','½ tsp ginger + lemon'],
+  lunch:   ['2 roti + moong dal 200ml + light chicken stew + veg + salad + curd','Brown rice + moong dal 200ml + light fish curry 90g Rohu + veg + salad + curd','2 roti + moong dal 200ml + light chicken stew + veg + salad + curd','Brown rice + moong dal 200ml + light fish curry 90g Katla + veg + salad + curd','2 roti + moong dal 200ml + light chicken stew + veg + salad + curd','Brown rice + moong dal 200ml + light fish curry 90g Rohu + veg + salad + curd','2 roti + moong dal 200ml + light chicken stew + veg + salad + curd'],
+  postl:   ['½ tsp fennel seeds','½ tsp fennel seeds','½ tsp fennel seeds','½ tsp fennel seeds','½ tsp fennel seeds','½ tsp fennel seeds','½ tsp fennel seeds'],
+  snack:   ['Makhana 25g + egg white','Peanut butter 1 tbsp + boiled sweet potato + egg white','Roasted peanuts 25g + egg white','Peanut butter 1 tbsp + boiled sweet potato + egg white','Makhana 25g + egg white','Peanut butter 1 tbsp + boiled sweet potato + egg white','Roasted peanuts 25g + egg white'],
+  dinner:  ['2 roti + dal + vegetables + egg white','Brown rice + dal + vegetables + egg white','Dalia + dal + vegetables + egg white','2 roti + dal + vegetables + egg white','Khichdi + egg white','Brown rice + dal + vegetables + egg white','Khichdi + egg white'],
+};
+const reminders = {
+  wake:    '🩸 Check blood sugar immediately on waking. Keep this snack on your bedside table.',
+  bfast:   '💊 Take morning medications after this meal as advised by doctor.',
+  calorie: '🥣 Yogurt bowl is your probiotic + calorie boost. Use Greek yogurt only.',
+  pregut:  '🌿 Take this 15 mins before lunch — aids digestion and blood sugar control.',
+  lunch:   '🍽️ Biggest meal of the day. Eat slowly. Use small bowl for portion control.',
+  postl:   '🌱 Chew ½ tsp fennel seeds after lunch — helps digestion and reduces bloating.',
+  snack:   '⏰ Keep snack light. Egg white is mandatory — key protein source for muscle.',
+  dinner:  '🌙 Finish by 7:30pm minimum — 2 hours before sleep. Keep lighter than lunch.',
+};
+const recipes = {
+  'ragi porridge':{title:'Ragi Porridge',subtitle:'High calcium · Diabetic-friendly · Lactose-free',qty:'40g ragi → 1 bowl (350ml)',ingredients:[['Ragi flour','40 g'],['Almond milk (unsweetened)','200 ml'],['Water','50 ml'],['Salt','pinch'],['Cinnamon','optional pinch']],steps:['Mix 40g ragi flour in 50ml cold water until smooth — no lumps.','Heat 200ml almond milk until warm.','Slowly pour ragi mixture into warm milk, stirring continuously.','Cook 4–5 minutes until porridge consistency.','Add pinch of salt and optional cinnamon. Serve warm.'],benefits:['Blood sugar control','High calcium','Gluten-free','Lactose-free','High fibre']},
+  'vegetable oats':{title:'Vegetable Oats',subtitle:'High fibre savoury breakfast',qty:'40g oats → 1 bowl',ingredients:[['Rolled oats','40 g'],['Carrot (grated)','20 g'],['Beans (chopped)','20 g'],['Peas','10 g'],['Onion','small amount'],['Ginger','small pinch'],['Cumin seeds','½ tsp'],['Turmeric','pinch'],['Olive oil','½ tsp'],['Salt','small pinch'],['Water','~200 ml']],steps:['Heat ½ tsp olive oil. Add cumin seeds and let them splutter.','Add ginger and onion. Sauté 1 minute.','Add carrot, beans, peas. Cook 2 minutes.','Add turmeric and tiny salt. Stir well.','Add oats and 200ml water. Mix together.','Cook 4–5 minutes until oats absorb water.','Serve warm. Keep sodium minimal for BP.'],benefits:['High fibre','Low glycemic','Heart healthy','Diabetic safe']},
+  'yogurt bowl':{title:'Yogurt Bowl',subtitle:'Probiotic calorie booster',qty:'150g Greek yogurt → 1 bowl',ingredients:[['Greek yogurt','150 g'],['Papaya (cubed)','80 g'],['Blueberries','30 g (weekly)'],['Cranberries','7 g / 1 tbsp'],['Dry apricot','1 piece'],['Avocado','30 g'],['Pumpkin seeds','10 g'],['Flaxseed (ground)','½ tsp'],['Fig (anjeer)','1 piece (weekly)'],['Sesame seeds','½ tsp']],steps:['Place 150g Greek yogurt in a bowl.','Add papaya cubes and avocado slices.','Sprinkle pumpkin seeds, ground flaxseed, sesame seeds.','Add cranberries and apricot.','Add blueberries OR fig only on designated days.','Do NOT add sugar — fruits provide natural sweetness.','Eat fresh — do not store once assembled.'],benefits:['Probiotic gut health','Omega-3 rich','Antioxidants','High protein']},
+  'light chicken stew':{title:'Light Chicken Stew',subtitle:'Low sodium · High protein · Cardiac safe',qty:'90g chicken → 1 serving',ingredients:[['Chicken (boneless)','90 g'],['Onion','30 g'],['Tomato','30 g'],['Ginger-garlic paste','½ tsp'],['Turmeric','pinch'],['Cumin seeds','½ tsp'],['Olive oil','½ tsp'],['Coriander','few leaves'],['Salt','very small pinch'],['Water','150 ml']],steps:['Heat ½ tsp oil. Add cumin seeds, then onion.','Add ginger-garlic paste and tomato. Cook 2 minutes.','Add chicken, turmeric, very little salt.','Add 150ml water. Pressure cook 2 whistles or simmer 20 mins.','Garnish with coriander. Keep gravy thin.'],benefits:['High protein','Low fat','Cardiac safe','Low sodium']},
+  'light fish curry':{title:'Light Fish Curry (Rohu/Katla)',subtitle:'Omega-3 rich · Bengali style',qty:'90g fish → 1 serving',ingredients:[['Rohu or Katla fish','90 g'],['Mustard oil','½ tsp'],['Turmeric','pinch'],['Cumin seeds','½ tsp'],['Onion','30 g'],['Tomato','30 g'],['Ginger paste','¼ tsp'],['Salt','very small pinch'],['Water','100 ml']],steps:['Rub fish with turmeric and salt. Let sit 5 minutes.','Heat oil. Lightly fry fish 2 min each side. Set aside.','Add cumin, onion. Sauté 2 minutes.','Add ginger paste and tomato. Cook until soft.','Add 100ml water. Bring to boil.','Add fish. Simmer 5–7 minutes.','Keep gravy thin.'],benefits:['Omega-3','High protein','Heart healthy','Anti-inflammatory']},
+  'moong dal':{title:'Moong Dal',subtitle:'Easy to digest · Low glycemic',qty:'30g raw → 200ml (lunch)',ingredients:[['Moong dal (split yellow)','30 g'],['Water','300 ml'],['Turmeric','pinch'],['Cumin seeds','½ tsp'],['Ginger','small pinch'],['Olive oil','¼ tsp'],['Salt','very small pinch']],steps:['Wash moong dal 2–3 times.','Pressure cook with water, turmeric, ginger — 2 whistles.','Heat oil. Add cumin seeds until they splutter.','Pour tadka over dal. Add very little salt.','Dal should be semi-thick.','Serve 200ml at lunch.'],benefits:['Easy digestion','Low glycemic','High protein','Diabetic safe']},
+  'salad':{title:'Lunch Salad',subtitle:'Fresh · Low-sodium · Antioxidant-rich',qty:'~80g per serving',ingredients:[['Cucumber','50 g'],['Carrot (grated)','40 g'],['Tomato','40 g'],['Olive oil','1 tsp'],['Lemon juice','few drops'],['Salt','very small pinch']],steps:['Wash and chop cucumber and tomato into small cubes.','Grate or julienne the carrot.','Mix all vegetables in a bowl.','Drizzle olive oil and lemon juice.','Add tiniest pinch of salt — minimal for BP.','Toss and serve immediately.'],benefits:['Antioxidants','Low calorie','BP friendly','High fibre']},
+  'khichdi':{title:'Khichdi',subtitle:'Complete protein · Easy digest',qty:'200g cooked (30g rice + 20g dal)',ingredients:[['Brown rice','30 g raw'],['Moong dal','20 g raw'],['Water','350 ml'],['Turmeric','pinch'],['Cumin seeds','½ tsp'],['Ginger','small pinch'],['Olive oil','¼ tsp'],['Salt','very small pinch'],['Carrot + peas (optional)','50 g']],steps:['Wash rice and dal. Soak 15 minutes.','Heat oil. Add cumin seeds and ginger.','Add drained rice and dal. Stir 1 minute.','Add water, turmeric, salt, vegetables.','Pressure cook 3 whistles. Release naturally.','Serve warm and soft. Add drops of lemon.'],benefits:['Easy digestion','Complete protein','Low fat','Diabetic safe']},
+  'dalia':{title:'Dalia (Broken Wheat)',subtitle:'High fibre · Low glycemic',qty:'40g raw dalia → 1 bowl',ingredients:[['Dalia (broken wheat)','40 g'],['Water','300 ml'],['Cumin seeds','½ tsp'],['Onion','20 g'],['Tomato','20 g'],['Mixed vegetables','50 g'],['Turmeric','pinch'],['Olive oil','½ tsp'],['Salt','very small pinch']],steps:['Dry roast dalia 2 minutes until slightly golden.','Heat oil. Add cumin, then onion. Sauté 1 minute.','Add tomato and vegetables. Cook 2 minutes.','Add dalia and stir well.','Add water, turmeric, salt. Mix.','Cover and cook 15 minutes on low.','Fluff with spoon. Serve warm with dal.'],benefits:['Low glycemic','High fibre','Diabetic safe','Heart healthy']},
+  'makhana':{title:'Roasted Makhana',subtitle:'Light · Low calorie · Kidney & heart safe',qty:'25g makhana + 1 egg white',ingredients:[['Makhana (fox nuts)','25 g'],['Ghee or coconut oil','¼ tsp'],['Rock salt','pinch'],['Turmeric','pinch'],['Egg white (boiled)','1']],steps:['Heat ¼ tsp ghee on low flame.','Add makhana. Roast stirring 5–7 minutes until crispy.','Add rock salt and turmeric. Toss well.','Remove from heat — they crisp up more as they cool.','Eat with 1 boiled egg white.'],benefits:['Low calorie','Kidney safe','Heart healthy','Low sodium']},
+  'peanut butter':{title:'Peanut Butter + Sweet Potato Snack',subtitle:'Calorie-dense · Protein-rich',qty:'1 tbsp PB + 80–100g sweet potato + 1 egg white',ingredients:[['Peanut butter (unsalted)','1 tbsp'],['Sweet potato (boiled)','80–100 g'],['Egg white (boiled)','1']],steps:['Boil sweet potato whole until fork tender — 15–20 min.','Boil egg hard-boiled — 10 min. Peel and separate white from yolk.','Spread peanut butter on sweet potato slices.','Eat egg white separately. Discard yolk.','Drink a glass of water alongside.'],benefits:['Healthy fats','Sustained energy','High protein','Blood sugar stable']},
+  'chicken broth soup':{title:'Chicken Bone Broth Soup',subtitle:'Gut healing · Collagen-rich',qty:'150–200ml per serving (weekly)',ingredients:[['Chicken bones','200–300 g'],['Water','1 litre'],['Ginger','1 small piece'],['Garlic','2 cloves'],['Turmeric','pinch'],['Apple cider vinegar','1 tsp'],['Salt','very small pinch'],['Black pepper','pinch']],steps:['Place bones in pot. Add apple cider vinegar. Rest 30 minutes.','Add ginger, garlic, turmeric, water to cover.','Bring to boil, skimming foam.','Reduce to very low simmer. Cook 3–4 hours (or 1 hr pressure cooker).','Strain through fine mesh. Discard solids.','Add tiny salt and pepper. Serve 150–200ml warm.','Store extra in fridge up to 4 days.'],benefits:['Gut healing','Collagen boost','Joint health','Mineral rich']},
+  'egg white':{title:'Boiled Egg White',subtitle:'Pure protein · Zero cholesterol',qty:'1 egg white per serving',ingredients:[['Large eggs','1–2'],['Cold water','enough to submerge']],steps:['Place eggs in saucepan. Cover with cold water.','Bring to boil over medium heat.','Once boiling, cook exactly 10 minutes.','Transfer to cold water immediately.','Peel, cut in half, remove yolk completely.','Only the WHITE is eaten. Discard yolk.'],benefits:['Zero cholesterol','Pure protein','Heart safe','Muscle building']},
+  'eggs omelette':{title:'Spinach Egg Omelette',subtitle:'High protein · Iron-rich · Cardiac breakfast',qty:'2 eggs → 1 omelette',ingredients:[['Eggs','2'],['Fresh spinach','30–40 g'],['Onion (small)','15 g'],['Olive oil','½ tsp'],['Turmeric','pinch'],['Salt','tiny pinch'],['Black pepper','pinch']],steps:['Beat 2 eggs. Add turmeric, tiny salt, pepper.','Heat ½ tsp olive oil in non-stick pan.','Sauté onion 1 minute. Add spinach, cook 30 seconds.','Pour beaten eggs over spinach and onion.','Cook undisturbed 2 minutes until edges set.','Fold and serve immediately.','Pair with 1 multigrain roti and avocado.'],benefits:['High protein','Iron-rich','Eye health','Cardiac safe']},
+  'roasted peanuts':{title:'Roasted Peanuts',subtitle:'Protein-rich · Heart-healthy snack',qty:'25g peanuts + 1 egg white',ingredients:[['Raw peanuts (with skin)','25 g'],['Rock salt','pinch'],['Egg white (boiled)','1']],steps:['Heat dry pan on low-medium heat.','Add peanuts. Roast stirring 6–8 minutes until lightly golden.','Remove. Sprinkle very small pinch of rock salt.','Let cool. Peel if preferred.','Eat with 1 boiled egg white.','Avoid store-bought salted peanuts — too high sodium.'],benefits:['High protein','Healthy fats','Heart healthy','Affordable']},
+};
+
+function mpFindRecipe(item) {
+  const key = item.toLowerCase();
+  for (const [rKey, rVal] of Object.entries(recipes)) { if (key.includes(rKey)) return rVal; }
+  const words = key.replace(/[0-9½¼gmlkg\s().]/g,' ').split(/\s+/).filter(w=>w.length>3);
+  for (const word of words) {
+    for (const [rKey, rVal] of Object.entries(recipes)) {
+      if (rKey.split(' ').some(rw => rw.length>3 && (rw.includes(word)||word.includes(rw)))) return rVal;
+    }
+  }
+  return null;
+}
+
+function mpShowPopup(item) {
+  const recipe = mpFindRecipe(item);
+  document.getElementById('mp-popup-title').textContent = item.replace(/^[\d½¼\s–.×+]+/,'').trim()||item;
+  if (!recipe) {
+    document.getElementById('mp-popup-subtitle').textContent = 'Dietary Item';
+    document.getElementById('mp-popup-body').innerHTML = `<div class="mp-popup-section"><p class="no-recipe-note"><strong>${item}</strong><br><br>This is part of Sajid's carefully designed diet plan suited for his conditions — diabetic, hypertensive, BPH, and pacemaker patient.<br><br>Consume as listed. Ask your dietitian for specific preparation tips if needed.</p></div>`;
+  } else {
+    document.getElementById('mp-popup-title').textContent = recipe.title;
+    document.getElementById('mp-popup-subtitle').textContent = recipe.subtitle;
+    document.getElementById('mp-popup-body').innerHTML = `
+      <div class="mp-popup-section"><div class="qty-box"><div style="font-size:1.8rem">🍳</div><div class="qty-info"><strong>Serving size:</strong> ${recipe.qty}</div></div></div>
+      <div class="mp-popup-section"><h4>Ingredients</h4><table class="ingr-table">${recipe.ingredients.map(([n,q])=>`<tr><td>${n}</td><td>${q}</td></tr>`).join('')}</table></div>
+      <div class="mp-popup-section"><h4>How to Make</h4><ol class="steps-list">${recipe.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+      <div class="mp-popup-section"><h4>Why Good for Father</h4><div class="mp-benefits">${recipe.benefits.map(b=>`<span class="mp-benefit-chip">${b}</span>`).join('')}</div></div>`;
+  }
+  document.getElementById('mp-popup-overlay').classList.add('open');
+}
+function mpCloseOverlay(e) { if(e.target===document.getElementById('mp-popup-overlay')) mpCloseDirect(); }
+function mpCloseDirect() { document.getElementById('mp-popup-overlay').classList.remove('open'); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') mpCloseDirect(); });
+
+const jsDay = new Date().getDay();
+let currentDay = jsDay===0 ? 6 : jsDay-1;
+
+function buildTimeline() {
+  const tl = document.getElementById('timeline'); tl.innerHTML='';
+  slots.forEach((slot,i) => {
+    if (i>0) { const l=document.createElement('div'); l.className='tl-vline'; tl.appendChild(l); }
+    const dot = document.createElement('div');
+    dot.className='tl-dot'; dot.id='tl-'+i;
+    dot.innerHTML=`<div class="tl-circle"></div><div class="tl-time">${slot.time}<br>${slot.label}</div>`;
+    dot.onclick=()=>{
+      document.querySelectorAll('#panel-diet .tl-dot').forEach(d=>d.classList.remove('active'));
+      dot.classList.add('active');
+      document.querySelectorAll('#panel-diet .meal-row').forEach(r=>r.classList.remove('highlighted'));
+      const row=document.getElementById('row-'+slot.id);
+      if(row){row.classList.add('highlighted');row.scrollIntoView({behavior:'smooth',block:'center'});}
+    };
+    tl.appendChild(dot);
+  });
+}
+
+function buildDayTabs() {
+  const tabs=document.getElementById('day-tabs'); tabs.innerHTML='';
+  days.forEach((day,i)=>{
+    const tab=document.createElement('div');
+    tab.className='day-tab'+(i===currentDay?' active':'');
+    tab.textContent=day;
+    tab.onclick=()=>{ currentDay=i; document.querySelectorAll('#panel-diet .day-tab').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); buildMealView(); };
+    tabs.appendChild(tab);
+  });
+}
+
+function buildMealView() {
+  const view=document.getElementById('meal-view');
+  let html=`<table class="meal-table">`;
+  slots.forEach(slot=>{
+    const mealRaw=weeklyMeals[slot.id][currentDay];
+    const items=mealRaw.split('+').map(s=>s.trim()).filter(Boolean);
+    const chips=items.map(item=>{
+      const hasRecipe=!!mpFindRecipe(item);
+      const safe=item.replace(/'/g,"\\'");
+      return `<span class="food-chip${hasRecipe?' has-recipe':''}" onclick="mpShowPopup('${safe}')">${item}</span>`;
+    }).join('');
+    html+=`<tr class="meal-row" id="row-${slot.id}">
+      <td><div class="time-cell">
+        <div class="time-label">${slot.time}</div>
+        <div class="time-sub">${slot.label}</div>
+        <div class="time-tag">${slot.tag}</div>
+      </div></td>
+      <td class="items-cell">
+        <div class="reminder">💡 ${reminders[slot.id]}</div>
+        <div class="food-items">${chips}</div>
+      </td>
+    </tr>`;
+  });
+  html+=`</table>`;
+  view.innerHTML=html;
+  const now=new Date();
+  const mins=now.getHours()*60+now.getMinutes();
+  const slotMins=[4*60+30,6*60+30,9*60+30,12*60+45,13*60,13*60+30,16*60+30,19*60];
+  let closest=0,minDiff=Infinity;
+  slotMins.forEach((m,i)=>{ const d=Math.abs(mins-m); if(d<minDiff){minDiff=d;closest=i;} });
+  const dot=document.getElementById('tl-'+closest);
+  if(dot) dot.classList.add('active');
+  const row=document.getElementById('row-'+slots[closest].id);
+  if(row) row.classList.add('highlighted');
+}
+
+buildTimeline(); buildDayTabs(); buildMealView();
+</script>
+</body>
+</html>
